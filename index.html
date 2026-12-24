@@ -73,6 +73,46 @@
   .center-msg{padding:70px 24px;text-align:center;font-size:14px;line-height:1.6;color:var(--cream-dim);}
   .spinner{width:22px;height:22px;border:2px solid var(--line);border-top-color:var(--gold);border-radius:50%;margin:0 auto 14px;animation:spin 0.8s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ===== Tambah & ubah transaksi dari Mini App ===== */
+  body{padding-bottom:96px;}
+  .fab{position:fixed;right:18px;bottom:22px;z-index:40;height:52px;padding:0 20px 0 16px;border:none;border-radius:26px;
+    background:var(--gold);color:#171923;font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:15px;
+    box-shadow:0 6px 18px rgba(0,0,0,.45);display:flex;align-items:center;gap:6px;cursor:pointer;}
+  .fab .plus{font-size:22px;line-height:1;margin-top:-2px;}
+  .fab:active{transform:scale(.97);}
+  .recent-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line);cursor:pointer;}
+  .recent-item:last-child{border-bottom:none;}
+  .recent-item:active{opacity:.6;}
+  .recent-item .ri-info{flex:1;min-width:0;}
+  .recent-item .ri-top{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--cream-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .recent-item .ri-ket{font-size:13.5px;color:var(--cream);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;}
+  .recent-item .ri-nom{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;white-space:nowrap;flex-shrink:0;}
+  .recent-item .ri-nom.masuk{color:var(--gold);} .recent-item .ri-nom.keluar{color:var(--clay);}
+  .recent-item .ri-edit{color:var(--cream-dim);font-size:13px;flex-shrink:0;}
+  .link-btn{display:block;width:100%;background:none;border:1px solid var(--line);color:var(--cream-dim);border-radius:20px;
+    padding:9px;margin-top:10px;font-family:'IBM Plex Sans',sans-serif;font-size:12.5px;cursor:pointer;}
+  .form-row{margin-bottom:14px;}
+  .form-row label{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--cream-dim);margin-bottom:6px;}
+  .form-row input,.form-row select{width:100%;background:var(--surface);border:1px solid var(--line);color:var(--cream);
+    border-radius:8px;padding:11px 12px;font-family:'IBM Plex Sans',sans-serif;font-size:16px;outline:none;-webkit-appearance:none;appearance:none;}
+  .form-row select{background-image:linear-gradient(45deg,transparent 50%,var(--cream-dim) 50%),linear-gradient(135deg,var(--cream-dim) 50%,transparent 50%);
+    background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px;text-overflow:ellipsis;}
+  .form-row input:focus,.form-row select:focus{border-color:var(--gold);}
+  .form-row input.nominal{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:var(--gold);}
+  .form-hint{font-size:11.5px;color:var(--cream-dim);margin-top:5px;line-height:1.45;}
+  .seg{display:flex;gap:6px;}
+  .seg button{flex:1;background:var(--surface);border:1px solid var(--line);color:var(--cream-dim);padding:10px 6px;border-radius:8px;
+    font-family:'IBM Plex Sans',sans-serif;font-size:14px;cursor:pointer;}
+  .seg button.aktif.keluar{background:var(--clay);border-color:var(--clay);color:#fff;font-weight:600;}
+  .seg button.aktif.masuk{background:var(--gold);border-color:var(--gold);color:#171923;font-weight:600;}
+  .jenis-tetap{font-size:14px;color:var(--cream);padding:4px 0;}
+  .form-error{background:rgba(193,80,46,.15);border:1px solid var(--clay-dim);color:#f0b9a8;font-size:13px;border-radius:8px;padding:10px 12px;margin-bottom:12px;display:none;line-height:1.45;}
+  .btn-simpan{width:100%;background:var(--gold);color:#171923;border:none;border-radius:10px;padding:14px;font-family:'IBM Plex Sans',sans-serif;
+    font-size:16px;font-weight:600;cursor:pointer;margin-top:4px;}
+  .btn-simpan:disabled{opacity:.55;}
+  .toast{position:fixed;left:16px;right:16px;top:14px;z-index:60;background:var(--cream);color:#171923;border-radius:10px;padding:12px 14px;
+    font-size:13.5px;line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:428px;margin:0 auto;}
 </style>
 </head>
 <body>
@@ -93,6 +133,10 @@
 
   function showError(msg) {
     document.getElementById('root').innerHTML = '<div class="center-msg">⚠️ ' + msg + '</div>';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
   function formatRupiah(n) {
@@ -119,7 +163,7 @@
       var row = document.createElement('div');
       row.className = 'legend-item';
       row.innerHTML = '<span class="dot" style="background:' + d.warna + '"></span>' +
-        '<span class="nama">' + d.nama + '</span>' +
+        '<span class="nama">' + esc(d.nama) + '</span>' +
         '<span class="nominal">' + formatRupiah(d.total) + '</span>';
       row.addEventListener('click', function () { showTransaksiKategori(d.nama); });
       legend.appendChild(row);
@@ -143,7 +187,7 @@
     overlay.className = 'modal-overlay';
     overlay.innerHTML =
       '<div class="modal-panel">' +
-        '<div class="modal-header"><h2>' + namaKategori + '</h2><button class="modal-close">✕</button></div>' +
+        '<div class="modal-header"><h2>' + esc(namaKategori) + '</h2><button class="modal-close">✕</button></div>' +
         '<div class="trx-empty">Memuat...</div>' +
       '</div>';
     overlay.addEventListener('click', function (e) { if (e.target === overlay) document.body.removeChild(overlay); });
@@ -160,12 +204,12 @@
         panel.querySelector('.trx-empty').textContent = 'Belum ada transaksi di kategori ini bulan ini.';
         return;
       }
-      var html = '<div class="modal-header"><h2>' + namaKategori + '</h2><button class="modal-close">✕</button></div>';
+      var html = '<div class="modal-header"><h2>' + esc(namaKategori) + '</h2><button class="modal-close">✕</button></div>';
       res.transaksi.forEach(function (t) {
         html +=
           '<div class="trx-item"><div class="trx-info">' +
-            '<div class="trx-tgl">' + t.tanggal + (t.subKategori ? ' · ' + t.subKategori : '') + '</div>' +
-            '<div class="trx-ket">' + (t.keterangan || '(tanpa keterangan)') + '</div>' +
+            '<div class="trx-tgl">' + esc(t.tanggal) + (t.subKategori ? ' · ' + esc(t.subKategori) : '') + '</div>' +
+            '<div class="trx-ket">' + (t.keterangan ? esc(t.keterangan) : '(tanpa keterangan)') + '</div>' +
           '</div><div class="trx-nominal">' + formatRupiah(t.nominal) + '</div></div>';
       });
       panel.innerHTML = html;
@@ -213,7 +257,7 @@
     if (data.totalUtang) html += '<p class="total-utang">Kartu Kredit &amp; PayLater terpakai: ' + formatRupiah(data.totalUtang) + '</p>';
     html += '<div class="ledger">';
     data.saldoList.forEach(function (s) {
-      html += '<div class="ledger-row"><span class="nama">' + s.icon + ' ' + s.nama + '</span><span class="titik"></span><span class="nominal">' + formatRupiah(s.saldo) + '</span></div>';
+      html += '<div class="ledger-row"><span class="nama">' + esc(s.icon) + ' ' + esc(s.nama) + '</span><span class="titik"></span><span class="nominal">' + formatRupiah(s.saldo) + '</span></div>';
     });
     html += '</div></div>';
 
@@ -222,6 +266,8 @@
       '<div class="stat masuk"><div class="k">Masuk</div><div class="v">' + formatRupiah(data.pemasukan) + '</div></div>' +
       '<div class="stat keluar"><div class="k">Keluar</div><div class="v">' + formatRupiah(data.pengeluaran) + '</div></div>' +
       '<div class="stat selisih"><div class="k">Selisih</div><div class="v">' + formatRupiah(data.selisih) + '</div></div></div>';
+
+    html += '<p class="section-title">Transaksi Terbaru</p><div class="chart-card" id="recentCard"><div class="trx-empty">Memuat...</div></div>';
 
     if (data.topKategori && data.topKategori.length > 0) {
       html += '<p class="section-title">Pengeluaran per Kategori</p><div class="chart-card"><div class="chart-row">' +
@@ -252,6 +298,7 @@
       loadTrend();
     };
     loadTrend();
+    loadRecent();
   }
 
   function navigateMonth(delta) {
@@ -274,16 +321,272 @@
     });
   }
 
+  // ================== Tambah & ubah transaksi ==================
+  var meta = null;          // {pengeluaran:[...], pemasukan:[...], sumberDana:[...]} dari server
+  var recentData = [];
+  var recentSemua = false;
+
+  function buatReqId() {
+    var a = new Uint8Array(12);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+
+  function toast(msg) {
+    var lama = document.getElementById('toast');
+    if (lama) lama.parentNode.removeChild(lama);
+    var t = document.createElement('div');
+    t.id = 'toast'; t.className = 'toast'; t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 3500);
+  }
+
+  function getaran(jenis) {
+    try { if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(jenis); } catch (e) {}
+  }
+
+  function loadMeta(cb) {
+    if (meta) return cb(meta);
+    apiCall({ action: 'mini_meta' }, function (res) {
+      if (!res.ok) return cb(null, res.message);
+      meta = res.meta;
+      cb(meta);
+    });
+  }
+
+  function loadRecent() {
+    apiCall({ action: 'mini_recent' }, function (res) {
+      var card = document.getElementById('recentCard');
+      if (!card) return;
+      if (!res.ok) { card.innerHTML = '<div class="trx-empty">' + esc(res.message || 'Gagal memuat.') + '</div>'; return; }
+      recentData = res.transaksi || [];
+      renderRecent();
+    });
+  }
+
+  function renderRecent() {
+    var card = document.getElementById('recentCard');
+    if (!card) return;
+    if (recentData.length === 0) {
+      card.innerHTML = '<div class="trx-empty">Belum ada transaksi. Tap <b>+ Catat</b> di bawah buat mulai.</div>';
+      return;
+    }
+    var tampil = recentSemua ? recentData : recentData.slice(0, 5);
+    var html = '';
+    tampil.forEach(function (t, i) {
+      var masuk = t.jenis === 'Pemasukan';
+      html += '<div class="recent-item" data-i="' + i + '"><div class="ri-info">' +
+        '<div class="ri-top">' + esc(t.tanggal) + ' · ' + esc(t.kategori) + (t.subKategori ? ' › ' + esc(t.subKategori) : '') + ' · ' + esc(t.sumberDana) + '</div>' +
+        '<div class="ri-ket">' + (t.keterangan ? esc(t.keterangan) : '(tanpa keterangan)') + '</div></div>' +
+        '<div class="ri-nom ' + (masuk ? 'masuk' : 'keluar') + '">' + (masuk ? '+' : '-') + formatRupiah(t.nominal) + '</div>' +
+        '<span class="ri-edit">✎</span></div>';
+    });
+    if (recentData.length > 5) {
+      html += '<button class="link-btn" id="btnRecentSemua">' + (recentSemua ? 'Tampilkan lebih sedikit' : 'Lihat ' + recentData.length + ' transaksi terakhir') + '</button>';
+    }
+    html += '<div class="form-hint" style="text-align:center;margin-top:10px;">Tap transaksi buat ngubah.</div>';
+    card.innerHTML = html;
+    Array.prototype.forEach.call(card.querySelectorAll('.recent-item'), function (el) {
+      el.addEventListener('click', function () { bukaForm(tampil[Number(el.getAttribute('data-i'))]); });
+    });
+    var btn = document.getElementById('btnRecentSemua');
+    if (btn) btn.onclick = function () { recentSemua = !recentSemua; renderRecent(); };
+  }
+
+  function formatAngkaInput(v) {
+    var d = String(v || '').replace(/\D/g, '').replace(/^0+/, '');
+    return d.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function cariKategoriByNama(list, nama) {
+    for (var i = 0; i < list.length; i++) if (list[i].nama === nama) return list[i];
+    return null;
+  }
+
+  /** trx = null -> tambah baru; trx = objek dari daftar terbaru -> ubah */
+  function bukaForm(trx) {
+    var lamaToast = document.getElementById('toast');
+    if (lamaToast) lamaToast.parentNode.removeChild(lamaToast);
+    var overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = '<div class="modal-panel"><div class="modal-header"><h2>' + (trx ? 'Ubah Transaksi' : 'Catat Transaksi') +
+      '</h2><button class="modal-close">✕</button></div><div class="trx-empty">Memuat...</div></div>';
+    function tutup() { if (overlay.parentNode) document.body.removeChild(overlay); }
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) tutup(); });
+    overlay.querySelector('.modal-close').addEventListener('click', tutup);
+    document.body.appendChild(overlay);
+
+    loadMeta(function (m, err) {
+      var panel = overlay.querySelector('.modal-panel');
+      if (!m) { panel.querySelector('.trx-empty').textContent = err || 'Gagal memuat daftar kategori.'; return; }
+      isiForm(panel, m, trx, tutup);
+    });
+  }
+
+  function isiForm(panel, m, trx, tutup) {
+    var reqId = buatReqId(); // tetap sama sampai berhasil, jadi simpan ulang setelah gagal jaringan gak bikin dobel
+    var jenis = trx ? trx.jenis : 'Pengeluaran';
+    var html = '<div class="modal-header"><h2>' + (trx ? 'Ubah Transaksi' : 'Catat Transaksi') + '</h2><button class="modal-close">✕</button></div>';
+    html += '<div class="form-error" id="fErr"></div>';
+    html += '<div class="form-row"><label>Jenis</label>';
+    if (trx) {
+      html += '<div class="jenis-tetap">' + (jenis === 'Pemasukan' ? '💰 Pemasukan' : '💸 Pengeluaran') + ' · ' + esc(trx.tanggal) + '</div>' +
+        '<div class="form-hint">Jenis &amp; tanggal gak bisa diubah. Salah jenis? Hapus lewat /hapus di bot lalu catat ulang.</div>';
+    } else {
+      html += '<div class="seg" id="fJenis"><button type="button" data-j="Pengeluaran" class="keluar">💸 Pengeluaran</button>' +
+        '<button type="button" data-j="Pemasukan" class="masuk">💰 Pemasukan</button></div>';
+    }
+    html += '</div>';
+    html += '<div class="form-row"><label for="fNominal">Nominal (Rp)</label><input id="fNominal" class="nominal" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></div>';
+    html += '<div class="form-row"><label for="fKat">Kategori</label><select id="fKat"></select></div>';
+    html += '<div class="form-row" id="rowSub"><label for="fSub">Sub-kategori</label><select id="fSub"></select></div>';
+    html += '<div class="form-row"><label for="fSd">Sumber Dana</label><select id="fSd"></select></div>';
+    html += '<div class="form-row"><label for="fKet">Keterangan</label><input id="fKet" type="text" maxlength="200" autocomplete="off" placeholder="misal: makan siang"></div>';
+    html += '<button class="btn-simpan" id="fSimpan">' + (trx ? 'Simpan Perubahan' : 'Simpan') + '</button>';
+    panel.innerHTML = html;
+    panel.querySelector('.modal-close').addEventListener('click', tutup);
+
+    var elNom = panel.querySelector('#fNominal');
+    var elKat = panel.querySelector('#fKat');
+    var elSub = panel.querySelector('#fSub');
+    var rowSub = panel.querySelector('#rowSub');
+    var elSd = panel.querySelector('#fSd');
+    var elKet = panel.querySelector('#fKet');
+    var elErr = panel.querySelector('#fErr');
+    var btn = panel.querySelector('#fSimpan');
+
+    elNom.addEventListener('input', function () { elNom.value = formatAngkaInput(elNom.value); });
+    panel.addEventListener('change', function () { elErr.style.display = 'none'; });
+
+    function daftarKat() { return jenis === 'Pemasukan' ? m.pemasukan : m.pengeluaran; }
+
+    function isiSub(katId, pilihNama) {
+      var kat = null;
+      daftarKat().forEach(function (k) { if (k.id === katId) kat = k; });
+      var subs = kat ? kat.sub : [];
+      var opsi = '';
+      var ketemu = false;
+      if (subs.length > 0) {
+        opsi += '<option value="">— tanpa sub-kategori —</option>';
+        subs.forEach(function (s) {
+          var pilih = pilihNama && s.nama === pilihNama;
+          if (pilih) ketemu = true;
+          opsi += '<option value="' + esc(s.id) + '"' + (pilih ? ' selected' : '') + '>' + esc(s.nama) + '</option>';
+        });
+      }
+      if (pilihNama && !ketemu) {
+        opsi += '<option value="-" selected>' + esc(pilihNama) + ' (lama)</option>';
+      }
+      elSub.innerHTML = opsi;
+      rowSub.style.display = opsi ? '' : 'none';
+    }
+
+    function isiKat(pilihNama, pilihSub) {
+      var opsi = '<option value="">— pilih kategori —</option>';
+      var ketemu = null;
+      daftarKat().forEach(function (k) {
+        var pilih = pilihNama && k.nama === pilihNama;
+        if (pilih) ketemu = k;
+        opsi += '<option value="' + esc(k.id) + '"' + (pilih ? ' selected' : '') + '>' + esc((k.icon ? k.icon + ' ' : '') + k.nama) + '</option>';
+      });
+      if (pilihNama && !ketemu) opsi += '<option value="-" selected>' + esc(pilihNama) + ' (lama)</option>';
+      elKat.innerHTML = opsi;
+      if (ketemu) isiSub(ketemu.id, pilihSub);
+      else { elSub.innerHTML = ''; rowSub.style.display = 'none'; }
+    }
+
+    elKat.addEventListener('change', function () { isiSub(elKat.value, null); });
+
+    var opsiSd = '';
+    var sdTerakhir = null;
+    try { sdTerakhir = localStorage.getItem('dt215_sd'); } catch (e) {}
+    var sdLamaAda = false;
+    m.sumberDana.forEach(function (s, i) {
+      var pilih = trx ? s.nama === trx.sumberDana : (sdTerakhir ? s.id === sdTerakhir : i === 0);
+      if (pilih) sdLamaAda = true;
+      opsiSd += '<option value="' + esc(s.id) + '"' + (pilih ? ' selected' : '') + '>' + esc((s.icon ? s.icon + ' ' : '') + s.nama + ' · ' + formatRupiah(s.saldo)) + '</option>';
+    });
+    if (trx && !sdLamaAda) opsiSd += '<option value="-" selected>' + esc(trx.sumberDana) + ' (lama)</option>';
+    elSd.innerHTML = opsiSd;
+
+    if (trx) {
+      elNom.value = formatAngkaInput(String(trx.nominal));
+      elKet.value = trx.keterangan || '';
+      isiKat(trx.kategori, trx.subKategori);
+    } else {
+      var segBtns = panel.querySelectorAll('#fJenis button');
+      var setJenis = function (j) {
+        jenis = j;
+        Array.prototype.forEach.call(segBtns, function (b) { b.classList.toggle('aktif', b.getAttribute('data-j') === j); });
+        isiKat(null, null);
+      };
+      Array.prototype.forEach.call(segBtns, function (b) { b.onclick = function () { setJenis(b.getAttribute('data-j')); }; });
+      setJenis('Pengeluaran');
+      setTimeout(function () { elNom.focus(); }, 250);
+    }
+
+    function tampilError(msg) {
+      elErr.textContent = msg;
+      elErr.style.display = 'block';
+      panel.scrollTop = 0;
+      getaran('error');
+    }
+
+    btn.onclick = function () {
+      elErr.style.display = 'none';
+      var nominal = elNom.value.replace(/\D/g, '');
+      if (!nominal || Number(nominal) <= 0) return tampilError('Isi nominalnya dulu ya.');
+      if (!elKat.value) return tampilError('Pilih kategorinya dulu.');
+      if (!elSd.value) return tampilError('Pilih sumber dananya dulu.');
+      var params = {
+        action: trx ? 'mini_edit' : 'mini_add',
+        reqId: reqId,
+        nominal: nominal,
+        kategoriId: elKat.value,
+        subId: rowSub.style.display === 'none' ? '' : elSub.value,
+        sumberDanaId: elSd.value,
+        keterangan: elKet.value
+      };
+      if (trx) params.id = trx.id; else params.jenis = jenis;
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      apiCall(params, function (res) {
+        if (!res.ok) {
+          btn.disabled = false;
+          btn.textContent = trx ? 'Simpan Perubahan' : 'Simpan';
+          return tampilError(res.message || 'Gagal menyimpan.');
+        }
+        if (!trx && elSd.value !== '-') { try { localStorage.setItem('dt215_sd', elSd.value); } catch (e) {} }
+        meta = null; // saldo di daftar sumber dana berubah, muat ulang lain kali
+        getaran('success');
+        tutup();
+        if (trx) toast(res.berubah && res.berubah.length === 0 ? 'Gak ada yang berubah.' : '✅ Perubahan tersimpan.');
+        else toast('✅ Tersimpan.' + (res.peringatan ? ' ' + res.peringatan : ''));
+        loadSummary(state.bulan, state.tahun);
+      });
+    };
+  }
+
+  function pasangTombolCatat() {
+    if (document.getElementById('fab')) return;
+    var b = document.createElement('button');
+    b.id = 'fab'; b.className = 'fab';
+    b.innerHTML = '<span class="plus">+</span>Catat';
+    b.onclick = function () { bukaForm(null); };
+    document.body.appendChild(b);
+  }
+
   function loadDashboardData() {
     if (!tg || !tg.initData) {
       showError('Buka dashboard ini lewat tombol Dashboard di bot Telegram-nya ya.');
       return;
     }
-    if (PROXY_URL.indexOf('PASTE_URL') !== -1) {
+    if (PROXY_URL.indexOf('https://dt215-proxy.abdurrachmanaldy.workers.dev/') !== -1) {
       showError('PROXY_URL belum diisi di file ini.');
       return;
     }
     loadSummary();
+    pasangTombolCatat();
   }
 
   loadDashboardData();
